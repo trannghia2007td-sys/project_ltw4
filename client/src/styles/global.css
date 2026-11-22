@@ -4,10 +4,14 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: Arial, Helvetica, sans-serif;
-  background-color: #f8f8f8;
-  color: #333;
+  font-family: 'Lato', sans-serif;
+  background: var(--page-bg);
+  color: var(--text-primary);
 }
 
 button,
@@ -15,7 +19,89 @@ input {
   font: inherit;
 }
 
+button {
+  cursor: pointer;
+}
+
 a {
   text-decoration: none;
   color: inherit;
+}
+
+.bookhaven {
+  min-height: 100vh;
+}
+
+.main-content {
+  color: var(--text-primary);
+}
+
+.page-container {
+  width: 90%;
+  max-width: 1200px;
+  min-height: 60vh;
+  margin: 40px auto;
+  padding: 30px 0;
+  background: var(--card-bg);
+  color: var(--text-primary);
+}
+
+.page-container h1 {
+  color: var(--text-primary);
+  margin-bottom: 16px;
+}
+
+.page-container p {
+  color: var(--text-secondary);
+}
+
+.not-found {
+  text-align: center;
+  padding: 100px 20px;
+  color: var(--text-primary);
+}
+
+/* Chuyển màu mượt */
+
+html,
+body,
+button,
+input,
+select,
+textarea,
+.book-card,
+.admin-panel,
+.cart-modal,
+.page-container,
+.auth-card,
+.category-button,
+.empty-result {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+input,
+select,
+textarea {
+  background: var(--input-bg);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

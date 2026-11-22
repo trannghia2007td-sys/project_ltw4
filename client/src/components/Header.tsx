@@ -83,7 +83,8 @@ function Header({
                   <Link to="/admin/orders" className="login-button">
                     Quản lý đơn hàng
                   </Link>
-                  <Link to ="/admin/users" className="login-button">
+
+                  <Link to="/admin/users" className="login-button">
                     Quản lý người dùng
                   </Link>
                 </>
@@ -103,10 +104,13 @@ function Header({
             </Link>
           )}
 
-          <Link to="/cart" className="cart-button">
-            🛒 Giỏ hàng
-            <span className="cart-count">{cartCount}</span>
-          </Link>
+          {/* Chỉ khách hàng và khách chưa đăng nhập mới thấy giỏ hàng */}
+          {user?.role !== 'admin' && (
+            <Link to="/cart" className="cart-button">
+              🛒 Giỏ hàng
+              <span className="cart-count">{cartCount}</span>
+            </Link>
+          )}
         </div>
       </div>
     </header>

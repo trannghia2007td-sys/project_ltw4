@@ -19,6 +19,7 @@ const initialForm = {
   category: 'van-hoc',
   image: '',
   label: '',
+  stock: '0',
 }
 
 type AdminBook = {
@@ -29,6 +30,7 @@ type AdminBook = {
   category: string
   image: string
   label: string
+  stock?: number
 }
 
 type Category = {
@@ -46,6 +48,9 @@ function Admin() {
   const [message, setMessage] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+
+  const [stockInputs, setStockInputs] = useState<Record<string, string>>({})
+  const [stockLoadingId, setStockLoadingId] = useState<string | null>(null)
 
   const token = localStorage.getItem('bookhaven-token')
 
@@ -69,7 +74,7 @@ function Admin() {
     }
   }, [])
 
-  // Tải danh sách danh mục từ MongoDB
+  // Tải danh sách danh mục
   const loadCategories = useCallback(async () => {
     try {
       const response = await fetch(CATEGORY_API_URL)
@@ -83,7 +88,6 @@ function Admin() {
 
       setCategories(categoryList)
 
-      // Nếu danh mục mặc định không còn tồn tại thì chọn danh mục đầu tiên
       setForm((current) => {
         const categoryExists = categoryList.some(
           (item) => item.slug === current.category,
@@ -140,9 +144,15 @@ function Admin() {
     }
 
     const price = Number(form.price)
+    const stock = Number(form.stock)
 
     if (!Number.isFinite(price) || price <= 0) {
       setMessage('Giá sách phải là số lớn hơn 0.')
+      return
+    }
+
+    if (!Number.isInteger(stock) || stock < 0) {
+      setMessage('Số lượng tồn kho phải là số nguyên không âm.')
       return
     }
 
@@ -154,6 +164,16 @@ function Admin() {
     try {
       setIsLoading(true)
 
+      const bookData = {
+        title: form.title.trim(),
+        author: form.author.trim(),
+        price,
+        category: form.category,
+        image: form.image,
+        label: form.label,
+        stock,
+      }
+
       const response = await fetch(
         editingId ? `${API_URL}/${editingId}` : API_URL,
         {
@@ -162,10 +182,7 @@ function Admin() {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({
-            ...form,
-            price,
-          }),
+          body: JSON.stringify(bookData),
         },
       )
 
@@ -177,7 +194,7 @@ function Admin() {
 
       setMessage(
         editingId
-          ? 'Cập nhật sách thành công!'
+          ? 'Cập nhật thông tin sách và tồn kho thành công!'
           : 'Thêm sách thành công!',
       )
 
@@ -208,6 +225,7 @@ function Admin() {
       category: book.category,
       image: book.image || '',
       label: book.label || '',
+      stock: String(book.stock ?? 0),
     })
 
     setMessage('Đang chỉnh sửa sách: ' + book.title)
@@ -223,6 +241,60 @@ function Admin() {
     setEditingId(null)
     setForm(initialForm)
     setMessage('')
+  }
+
+  // Nhập thêm hàng
+  async function handleAddStock(book: AdminBook) {
+    const quantity = Number(stockInputs[book._id])
+
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      setMessage('Số lượng nhập thêm phải là số nguyên lớn hơn 0.')
+      return
+    }
+
+    if (!token) {
+      setMessage('Vui lòng đăng nhập lại bằng tài khoản Admin.')
+      return
+    }
+
+    try {
+      setStockLoadingId(book._id)
+      setMessage('')
+
+      const response = await fetch(`${API_URL}/${book._id}/stock`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ quantity }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Không thể nhập thêm hàng.')
+      }
+
+      setMessage(
+        `Nhập thêm ${quantity} cuốn "${book.title}" thành công!`,
+      )
+
+      setStockInputs((current) => ({
+        ...current,
+        [book._id]: '',
+      }))
+
+      await loadBooks()
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : 'Đã xảy ra lỗi khi nhập thêm hàng.',
+      )
+    } finally {
+      setStockLoadingId(null)
+    }
   }
 
   // Xóa sách
@@ -286,7 +358,7 @@ function Admin() {
         <span>BOOKHAVEN MANAGEMENT</span>
         <h1>Quản lý sách</h1>
         <p>
-          Xin chào {user.username}, hãy quản lý kho sách của cửa hàng.
+          Xin chào {user.username}, hãy quản lý sách và kho hàng của cửa hàng.
         </p>
       </div>
 
@@ -297,8 +369,8 @@ function Admin() {
             <h2>{editingId ? 'Chỉnh sửa sách' : 'Thêm sách mới'}</h2>
             <p>
               {editingId
-                ? 'Cập nhật thông tin sách trong cửa hàng.'
-                : 'Điền thông tin để đưa sách lên cửa hàng.'}
+                ? 'Cập nhật thông tin sách và số lượng tồn kho hiện tại.'
+                : 'Điền thông tin sách và số lượng ban đầu trong kho.'}
             </p>
           </div>
           <span className="admin-icon">📚</span>
@@ -368,6 +440,32 @@ function Admin() {
           </div>
 
           <div className="admin-form-group">
+            <label htmlFor="stock">
+              {editingId
+                ? 'Số lượng tồn kho hiện tại *'
+                : 'Số lượng ban đầu trong kho *'}
+            </label>
+
+            <input
+              id="stock"
+              name="stock"
+              type="number"
+              min="0"
+              step="1"
+              value={form.stock}
+              onChange={handleChange}
+              placeholder="Ví dụ: 25"
+              required
+            />
+
+            <small>
+              {editingId
+                ? 'Nhập chính xác số lượng sách hiện đang còn trong cửa hàng. Có thể giảm hoặc tăng số lượng.'
+                : 'Nhập số lượng sách hiện có trong cửa hàng.'}
+            </small>
+          </div>
+
+          <div className="admin-form-group">
             <label htmlFor="image">Đường dẫn ảnh bìa</label>
             <input
               id="image"
@@ -431,7 +529,7 @@ function Admin() {
           <div>
             <h2>Danh sách sách</h2>
             <p>
-              Hiện có {books.length} cuốn sách trong cửa hàng.
+              Hiện có {books.length} đầu sách trong cửa hàng.
             </p>
           </div>
           <span className="admin-icon">📖</span>
@@ -451,6 +549,8 @@ function Admin() {
                   <th>Tác giả</th>
                   <th>Giá bán</th>
                   <th>Thể loại</th>
+                  <th>Tồn kho</th>
+                  <th>Nhập thêm hàng</th>
                   <th>Thao tác</th>
                 </tr>
               </thead>
@@ -462,6 +562,8 @@ function Admin() {
                       (item) => item.slug === book.category,
                     )?.name || book.category
 
+                  const stock = book.stock ?? 0
+
                   return (
                     <tr key={book._id}>
                       <td>{index + 1}</td>
@@ -471,6 +573,69 @@ function Admin() {
                         {book.price.toLocaleString('vi-VN')}đ
                       </td>
                       <td>{categoryName}</td>
+
+                      <td>
+                        <strong
+                          style={{
+                            color: stock > 0 ? '#16803c' : '#dc2626',
+                          }}
+                        >
+                          {stock}
+                        </strong>
+                        {' cuốn'}
+
+                        {stock === 0 && (
+                          <small
+                            style={{
+                              display: 'block',
+                              color: '#dc2626',
+                            }}
+                          >
+                            Hết hàng
+                          </small>
+                        )}
+                      </td>
+
+                      <td>
+                        <div
+                          style={{
+                            display: 'flex',
+                            gap: '6px',
+                            minWidth: '150px',
+                          }}
+                        >
+                          <input
+                            type="number"
+                            min="1"
+                            step="1"
+                            placeholder="Số lượng"
+                            aria-label={`Số lượng nhập thêm cho ${book.title}`}
+                            value={stockInputs[book._id] ?? ''}
+                            onChange={(e) =>
+                              setStockInputs((current) => ({
+                                ...current,
+                                [book._id]: e.target.value,
+                              }))
+                            }
+                            style={{
+                              width: '90px',
+                              minWidth: 0,
+                            }}
+                          />
+
+                          <button
+                            type="button"
+                            className="admin-edit"
+                            disabled={stockLoadingId === book._id}
+                            onClick={() => handleAddStock(book)}
+                          >
+                            {stockLoadingId === book._id
+                              ? 'Đang nhập...'
+                              : 'Nhập thêm'}
+                          </button>
+                        </div>
+                      </td>
+
                       <td>
                         <div className="admin-book-actions">
                           <button

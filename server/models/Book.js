@@ -1,40 +1,49 @@
-
 const mongoose = require('mongoose')
 
 const bookSchema = new mongoose.Schema(
   {
     title: {
       type: String,
-      required: [true, 'Tên sách không được để trống'],
+      required: true,
       trim: true,
     },
     author: {
       type: String,
-      required: [true, 'Tên tác giả không được để trống'],
+      required: true,
       trim: true,
     },
     price: {
       type: Number,
-      required: [true, 'Giá sách không được để trống'],
-      min: [0, 'Giá sách không được âm'],
+      required: true,
+      min: 1,
     },
     category: {
       type: String,
-      required: [true, 'Vui lòng chọn danh mục'],
+      required: true,
       trim: true,
     },
     image: {
       type: String,
       default: '',
-      trim: true,
     },
     label: {
       type: String,
       default: '',
-      trim: true,
+    },
+    stock: {
+      type: Number,
+      default: 0,
+      min: 0,
+      validate: {
+        validator: Number.isInteger,
+        message: 'Số lượng tồn kho phải là số nguyên.',
+      },
     },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+  },
 )
 
-module.exports = mongoose.model('Book', bookSchema)
+module.exports =
+  mongoose.models.Book || mongoose.model('Book', bookSchema)

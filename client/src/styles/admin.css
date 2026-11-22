@@ -1,0 +1,281 @@
+/* TRANG QUẢN TRỊ */
+
+.admin-page {
+  width: 90%;
+  max-width: 1000px;
+  min-height: 75vh;
+  margin: 45px auto;
+}
+
+.admin-heading {
+  margin-bottom: 28px;
+}
+
+.admin-heading > span {
+  color: #b28a48;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.admin-heading h1 {
+  color: var(--text-primary);
+  font-size: 32px;
+  margin: 8px 0;
+}
+
+.admin-heading p {
+  color: var(--text-secondary);
+}
+
+.admin-panel {
+  padding: 30px;
+  background: var(--card-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-top: 4px solid var(--vang);
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(15, 28, 63, 0.07);
+}
+
+.admin-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.admin-panel-heading h2 {
+  color: var(--text-primary);
+  margin-bottom: 7px;
+}
+
+.admin-panel-heading p {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.admin-icon {
+  font-size: 38px;
+}
+
+/* FORM QUẢN TRỊ */
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.admin-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-form-group label {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-form-group input,
+.admin-form-group select {
+  width: 100%;
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  outline: none;
+  background: var(--input-bg);
+  color: var(--text-primary);
+}
+
+.admin-form-group input:focus,
+.admin-form-group select:focus {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+}
+
+.admin-form-group small {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.admin-message {
+  padding: 12px 14px;
+  background: #fff8df;
+  color: #806000;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.admin-submit {
+  padding: 14px;
+  border: none;
+  border-radius: 9px;
+  background: var(--navy);
+  color: white;
+  font-weight: 800;
+  transition: 0.2s;
+}
+
+.admin-submit:hover {
+  background: var(--navy-nhat);
+  transform: translateY(-2px);
+}
+
+.admin-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* DANH SÁCH SÁCH QUẢN TRỊ */
+
+.admin-book-list {
+  margin-top: 30px;
+}
+
+.admin-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  min-width: 650px;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  color: var(--text-primary, #222);
+}
+
+.admin-table th {
+  background: var(--input-bg, #f3f4f6);
+  font-weight: 600;
+}
+
+.admin-table tbody tr:hover {
+  background: var(--input-bg, #f9fafb);
+}
+
+.admin-book-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-edit,
+.admin-delete,
+.admin-cancel {
+  padding: 8px 13px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.admin-edit {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.admin-delete {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.admin-cancel {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.admin-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-empty {
+  padding: 25px 0;
+  text-align: center;
+  color: var(--text-secondary, #777);
+}
+
+/* BẢNG QUẢN LÝ ĐƠN HÀNG */
+
+.admin-order-table {
+  min-width: 1200px;
+}
+
+.admin-order-address {
+  min-width: 200px;
+  max-width: 280px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.admin-order-product {
+  margin-bottom: 5px;
+  line-height: 1.5;
+}
+
+.admin-order-table td select {
+  max-width: 150px;
+  padding: 8px;
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 6px;
+  background: var(--input-bg, #fff);
+  color: var(--text-primary, #222);
+}
+
+.admin-order-table td small {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-secondary, #777);
+  font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .admin-page {
+    width: calc(100% - 30px);
+    margin: 25px auto;
+  }
+
+  .admin-panel {
+    padding: 20px 16px;
+  }
+
+  .admin-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-heading h1 {
+    font-size: 26px;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    padding: 10px 8px;
+    font-size: 13px;
+  }
+
+  .admin-book-actions {
+    flex-direction: column;
+  }
+}

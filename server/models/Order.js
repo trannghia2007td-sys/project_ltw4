@@ -87,10 +87,25 @@ const orderSchema = new mongoose.Schema(
       ],
       default: 'pending',
     },
+
+    // Đánh dấu đã hoàn lại tồn kho khi hủy đơn
+    stockRestored: {
+      type: Boolean,
+      default: false,
+    },
+
+    // Số lần khách hàng đã chỉnh sửa thông tin
+    editCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 1,
+    },
   },
   {
     timestamps: true,
   },
 )
 
-module.exports = mongoose.model('Order', orderSchema)
+module.exports =
+  mongoose.models.Order || mongoose.model('Order', orderSchema)

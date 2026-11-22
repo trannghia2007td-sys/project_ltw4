@@ -30,12 +30,29 @@ function CartPage() {
   const [paymentMethod, setPaymentMethod] =
     useState<PaymentMethod>('cod')
 
+  // Thông tin tài khoản ngân hàng BookHaven
+  const BANK_ID = 'MB'
+  const ACCOUNT_NUMBER = '0362804392'
+  const ACCOUNT_NAME = ''
+  const SHOP_NAME='Cửa hàng sách trực tuyến BookHaven'
+  const TRANSFER_CONTENT = 'BOOKHAVEN THANHTOAN'
+
   const formatPrice = (price: number) =>
     price.toLocaleString('vi-VN') + 'đ'
 
+  // Tạo đường dẫn mã QR VietQR
+  const qrUrl = `https://img.vietqr.io/image/${BANK_ID}-${ACCOUNT_NUMBER}-compact2.png?amount=${total}&addInfo=${encodeURIComponent(TRANSFER_CONTENT)}${ACCOUNT_NAME ? `&accountName=${encodeURIComponent(ACCOUNT_NAME)}` : ''}`
+
+  // Kiểm tra tồn kho
+  const invalidItems = cartItems.filter((item) => {
+    const stock = item.book.stock ?? 0
+    return stock <= 0 || item.quantity > stock
+  })
+
+  const hasInvalidItems = invalidItems.length > 0
+
   // Xử lý đặt hàng
   const handleCheckout = async () => {
-    // Kiểm tra đăng nhập
     if (!user) {
       alert('Vui lòng đăng nhập để đặt hàng!')
       navigate('/login')
@@ -48,13 +65,18 @@ function CartPage() {
       return
     }
 
-    // Kiểm tra giỏ hàng
     if (cartItems.length === 0) {
       alert('Giỏ hàng đang trống!')
       return
     }
 
-    // Kiểm tra thông tin giao hàng
+    if (hasInvalidItems) {
+      alert(
+        'Một số sản phẩm trong giỏ hàng không đủ số lượng tồn kho. Vui lòng kiểm tra lại!',
+      )
+      return
+    }
+
     if (!customerName.trim()) {
       alert('Vui lòng nhập tên người nhận!')
       return
@@ -62,7 +84,7 @@ function CartPage() {
 
     const cleanPhone = phone.replace(/[\s.-]/g, '')
 
-    if (!/^(0|\+84)\d{9,10}$/.test(cleanPhone)) {
+    if (!/^(0\d{9}|\+84\d{9})$/.test(cleanPhone)) {
       alert('Số điện thoại không hợp lệ!')
       return
     }
@@ -88,20 +110,23 @@ function CartPage() {
         quantity: item.quantity,
       }))
 
-      const response = await fetch('http://localhost:5000/api/orders', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+      const response = await fetch(
+        'http://localhost:5000/api/orders',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            items: orderItems,
+            customerName: customerName.trim(),
+            phone: cleanPhone,
+            address: address.trim(),
+            paymentMethod,
+          }),
         },
-        body: JSON.stringify({
-          items: orderItems,
-          customerName: customerName.trim(),
-          phone: cleanPhone,
-          address: address.trim(),
-          paymentMethod,
-        }),
-      })
+      )
 
       const data = await response.json()
 
@@ -109,12 +134,12 @@ function CartPage() {
         throw new Error(data.message || 'Đặt hàng thất bại!')
       }
 
-      // Đặt hàng thành công thì xóa giỏ hàng
+      // Chỉ xóa giỏ hàng khi đặt hàng thành công
       clearCart()
 
       if (paymentMethod === 'vietqr') {
         alert(
-          'Đặt hàng thành công! Vui lòng theo dõi thông tin thanh toán QR trong chi tiết đơn hàng.',
+          'Đặt hàng thành công! Vui lòng quét mã QR đã hiển thị để chuyển khoản. BookHaven sẽ kiểm tra giao dịch trước khi xác nhận thanh toán.',
         )
       } else {
         alert(
@@ -135,6 +160,17 @@ function CartPage() {
     }
   }
 
+  // Admin không được mua hàng
+  if (user?.role === 'admin') {
+    return (
+      <div className="page-container">
+        <h1>Không thể truy cập giỏ hàng</h1>
+        <p>Tài khoản quản trị không có chức năng mua hàng.</p>
+        <Link to="/admin">Quay lại trang quản trị</Link>
+      </div>
+    )
+  }
+
   return (
     <div className="page-container">
       <h1>Giỏ hàng của bạn</h1>
@@ -148,43 +184,91 @@ function CartPage() {
         <>
           {/* Danh sách sản phẩm */}
           <div className="cart-list">
-            {cartItems.map((item) => (
-              <div className="cart-item" key={item.book.id}>
-                <img src={item.book.image} alt={item.book.title} />
+            {cartItems.map((item) => {
+              const stock = item.book.stock ?? 0
+              const isOutOfStock = stock <= 0
+              const reachedStockLimit = item.quantity >= stock
 
-                <div className="cart-item-info">
-                  <h3>{item.book.title}</h3>
-                  <p>{formatPrice(item.book.price)}</p>
+              return (
+                <div className="cart-item" key={item.book.id}>
+                  <img
+                    src={item.book.image}
+                    alt={item.book.title}
+                  />
 
-                  <div className="cart-quantity">
-                    <button
-                      onClick={() => decreaseQuantity(item.book.id)}
-                      disabled={loading}
-                    >
-                      −
-                    </button>
+                  <div className="cart-item-info">
+                    <h3>{item.book.title}</h3>
 
-                    <span>{item.quantity}</span>
+                    <p>{formatPrice(item.book.price)}</p>
 
-                    <button
-                      onClick={() => increaseQuantity(item.book.id)}
-                      disabled={loading}
-                    >
-                      +
-                    </button>
+                    <p className="cart-stock">
+                      {isOutOfStock
+                        ? 'Đã hết hàng'
+                        : `Tồn kho: ${stock} cuốn`}
+                    </p>
+
+                    <div className="cart-quantity">
+                      <button
+                        type="button"
+                        onClick={() => decreaseQuantity(item.book.id)}
+                        disabled={loading}
+                      >
+                        −
+                      </button>
+
+                      <span>{item.quantity}</span>
+
+                      <button
+                        type="button"
+                        onClick={() => increaseQuantity(item.book.id)}
+                        disabled={
+                          loading ||
+                          isOutOfStock ||
+                          reachedStockLimit
+                        }
+                        title={
+                          reachedStockLimit
+                            ? 'Đã đạt số lượng tồn kho'
+                            : 'Tăng số lượng'
+                        }
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    {isOutOfStock && (
+                      <p className="stock-warning">
+                        Sách hiện đã hết hàng. Vui lòng xóa khỏi giỏ!
+                      </p>
+                    )}
+
+                    {!isOutOfStock && item.quantity > stock && (
+                      <p className="stock-warning">
+                        Số lượng trong giỏ vượt quá tồn kho. Vui lòng giảm số lượng!
+                      </p>
+                    )}
                   </div>
-                </div>
 
-                <button
-                  className="cart-remove"
-                  onClick={() => removeFromCart(item.book.id)}
-                  disabled={loading}
-                >
-                  Xóa
-                </button>
-              </div>
-            ))}
+                  <button
+                    type="button"
+                    className="cart-remove"
+                    onClick={() => removeFromCart(item.book.id)}
+                    disabled={loading}
+                  >
+                    Xóa
+                  </button>
+                </div>
+              )
+            })}
           </div>
+
+          {/* Cảnh báo tồn kho */}
+          {hasInvalidItems && (
+            <div className="stock-warning">
+              Một số sản phẩm không đủ số lượng tồn kho.
+              Vui lòng điều chỉnh giỏ hàng trước khi đặt hàng.
+            </div>
+          )}
 
           {/* Tổng tiền */}
           <div className="cart-total">
@@ -198,7 +282,10 @@ function CartPage() {
 
             <div className="checkout-form">
               <div className="checkout-form-group">
-                <label htmlFor="customerName">Tên người nhận</label>
+                <label htmlFor="customerName">
+                  Tên người nhận
+                </label>
+
                 <input
                   id="customerName"
                   type="text"
@@ -211,6 +298,7 @@ function CartPage() {
 
               <div className="checkout-form-group">
                 <label htmlFor="phone">Số điện thoại</label>
+
                 <input
                   id="phone"
                   type="tel"
@@ -222,7 +310,10 @@ function CartPage() {
               </div>
 
               <div className="checkout-form-group">
-                <label htmlFor="address">Địa chỉ giao hàng</label>
+                <label htmlFor="address">
+                  Địa chỉ giao hàng
+                </label>
+
                 <textarea
                   id="address"
                   placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố"
@@ -251,7 +342,10 @@ function CartPage() {
                 />
 
                 <span>
-                  <strong>Thanh toán khi nhận hàng (COD)</strong>
+                  <strong>
+                    Thanh toán khi nhận hàng (COD)
+                  </strong>
+
                   <small>
                     Thanh toán trực tiếp khi nhân viên giao hàng.
                   </small>
@@ -269,20 +363,65 @@ function CartPage() {
                 />
 
                 <span>
-                  <strong>Chuyển khoản bằng QR VietQR</strong>
+                  <strong>
+                    Chuyển khoản bằng QR VietQR
+                  </strong>
+
                   <small>
-                    Thanh toán bằng cách quét mã QR ngân hàng.
+                    Quét mã QR bằng ứng dụng ngân hàng để thanh toán.
                   </small>
                 </span>
               </label>
             </div>
 
+            {/* Hiển thị mã QR khi chọn VietQR */}
             {paymentMethod === 'vietqr' && (
-              <div className="payment-note">
+              <div className="payment-qr">
+                <h3>Thanh toán qua MB Bank</h3>
+
                 <p>
-                  Sau khi đặt hàng, thông tin thanh toán và mã QR
-                  sẽ được hiển thị khi BookHaven cấu hình tài khoản
-                  ngân hàng.
+                  Quét mã QR bên dưới để chuyển khoản cho BookHaven.
+                </p>
+
+                <div className="qr-image-container">
+                  <img
+                    src={qrUrl}
+                    alt="Mã QR thanh toán BookHaven"
+                    className="vietqr-image"
+                  />
+                </div>
+
+                <div className="qr-information">
+                  <p>
+                    <strong>Ngân hàng:</strong> MB Bank
+                  </p>
+
+                  <p>
+                    <strong>Số tài khoản:</strong> {ACCOUNT_NUMBER}
+                  </p>
+
+                  <p>
+                    <strong>Tên cửa hàng:</strong>{SHOP_NAME}
+                    
+                  </p>
+
+                  <p>
+                    <strong>Số tiền:</strong>{' '}
+                    <span className="qr-total">
+                      {formatPrice(total)}
+                    </span>
+                  </p>
+
+                  <p>
+                    <strong>Nội dung chuyển khoản:</strong>{' '}
+                    {TRANSFER_CONTENT}
+                  </p>
+                </div>
+
+                <p className="qr-note">
+                  Vui lòng chuyển khoản đúng số tiền và nội dung
+                  hiển thị. Đơn hàng chỉ được xác nhận thanh toán
+                  sau khi BookHaven kiểm tra giao dịch.
                 </p>
               </div>
             )}
@@ -290,11 +429,16 @@ function CartPage() {
 
           {/* Nút đặt hàng */}
           <button
+            type="button"
             className="cart-checkout"
             onClick={handleCheckout}
-            disabled={loading}
+            disabled={loading || hasInvalidItems}
           >
-            {loading ? 'Đang xử lý...' : 'Xác nhận đặt hàng'}
+            {loading
+              ? 'Đang xử lý...'
+              : hasInvalidItems
+                ? 'Kiểm tra lại tồn kho'
+                : 'Xác nhận đặt hàng'}
           </button>
         </>
       )}

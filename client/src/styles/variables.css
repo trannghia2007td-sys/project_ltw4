@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --navy-dam: #0f1c3f;
+  --navy: #1e3a8a;
+  --navy-nhat: #2d4fa8;
+  --vang: #facc15;
+  --vang-dam: #eab308;
+  --kem: #faf7f0;
+  --trang: #ffffff;
+  --chu: #263247;
+  --chu-phu: #7b8494;
+  --vien: #e9e9e9;
+
+  --page-bg: #faf7f0;
+  --card-bg: #ffffff;
+  --text-primary: #263247;
+  --text-secondary: #7b8494;
+  --border-color: #e9e9e9;
+  --input-bg: #ffffff;
+}
+
+:root[data-theme='dark'] {
+  --page-bg: #111827;
+  --card-bg: #1f2937;
+  --text-primary: #f3f4f6;
+  --text-secondary: #aab4c3;
+  --border-color: #374151;
+  --input-bg: #273449;
+}

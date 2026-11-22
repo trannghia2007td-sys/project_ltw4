@@ -2,19 +2,21 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import type { Book } from '../data/books'
-import { useCart } from '../context/CartContext'
 import './BookDetail.css'
+
+type BookWithStock = Book & {
+  stock?: number
+}
 
 type ApiBook = Omit<Book, 'id'> & {
   _id: string
+  stock?: number
 }
 
 function BookDetail() {
   const { id } = useParams()
-  const { addToCart } = useCart()
 
-  const [book, setBook] = useState<Book | null>(null)
-  const [quantity, setQuantity] = useState(1)
+  const [book, setBook] = useState<BookWithStock | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -22,6 +24,7 @@ function BookDetail() {
     const fetchBook = async () => {
       try {
         setLoading(true)
+        setError('')
 
         const response = await fetch('http://localhost:5000/api/books')
 
@@ -58,16 +61,6 @@ function BookDetail() {
     fetchBook()
   }, [id])
 
-  const handleAddToCart = () => {
-    if (!book) return
-
-    for (let i = 0; i < quantity; i++) {
-      addToCart(book)
-    }
-
-    alert(`Đã thêm ${quantity} cuốn "${book.title}" vào giỏ hàng!`)
-  }
-
   if (loading) {
     return <div className="detail-message">Đang tải thông tin sách...</div>
   }
@@ -80,6 +73,9 @@ function BookDetail() {
       </div>
     )
   }
+
+  const stock = book.stock ?? 0
+  const isOutOfStock = stock <= 0
 
   return (
     <main className="book-detail-page">
@@ -116,29 +112,14 @@ function BookDetail() {
             {book.price.toLocaleString('vi-VN')}đ
           </p>
 
-          <div className="detail-quantity">
-            <span>Số lượng:</span>
+          {/* Hiển thị số lượng tồn kho */}
+          <div className="detail-stock">
+            <strong>Số lượng tồn kho:</strong>
 
-            <button
-              onClick={() => setQuantity(q => Math.max(1, q - 1))}
-              disabled={quantity <= 1}
-            >
-              −
-            </button>
-
-            <strong>{quantity}</strong>
-
-            <button onClick={() => setQuantity(q => q + 1)}>
-              +
-            </button>
+            <span className={isOutOfStock ? 'out-of-stock' : 'in-stock'}>
+              {isOutOfStock ? 'Hết hàng' : `${stock} cuốn`}
+            </span>
           </div>
-
-          <button
-            className="detail-add-cart"
-            onClick={handleAddToCart}
-          >
-            Thêm vào giỏ hàng
-          </button>
 
           <p className="detail-note">
             Cảm ơn bạn đã lựa chọn BookHaven!

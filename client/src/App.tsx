@@ -18,7 +18,7 @@ import { AuthProvider } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import ProtectedRoute from './components/ProtectedRoute'
 
-import './App.css'
+import './styles/index.css'
 
 function App() {
   return (

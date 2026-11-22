@@ -1,62 +1,68 @@
-
 const Book = require('../models/Book')
 const Category = require('../models/Category')
 
 // Kiểm tra dữ liệu sách
-const validateBookData = async (data) => {
-  const { title, author, price, category } = data
+const validateBookData = async (body, isUpdate = false) => {
+  const { title, author, price, category, image, label, stock } = body
 
-  if (
-    typeof title !== 'string' ||
-    !title.trim() ||
-    typeof author !== 'string' ||
-    !author.trim() ||
-    price === undefined ||
-    price === null ||
-    category === undefined ||
-    category === null ||
-    typeof category !== 'string' ||
-    !category.trim()
-  ) {
-    return {
-      valid: false,
-      message: 'Vui lòng nhập đầy đủ tên sách, tác giả, giá và thể loại',
+  if (!isUpdate || title !== undefined) {
+    if (!title || !title.trim()) {
+      return { error: 'Tên sách không được để trống.' }
     }
   }
 
-  const normalizedPrice = Number(price)
-
-  if (!Number.isFinite(normalizedPrice) || normalizedPrice <= 0) {
-    return {
-      valid: false,
-      message: 'Giá sách phải là số lớn hơn 0',
+  if (!isUpdate || author !== undefined) {
+    if (!author || !author.trim()) {
+      return { error: 'Tên tác giả không được để trống.' }
     }
   }
 
-  const normalizedCategory = category.trim().toLowerCase()
+  if (!isUpdate || price !== undefined) {
+    const numericPrice = Number(price)
 
-  const existingCategory = await Category.findOne({
-    slug: normalizedCategory,
-  })
-
-  if (!existingCategory) {
-    return {
-      valid: false,
-      message: 'Danh mục sách không tồn tại. Vui lòng chọn danh mục hợp lệ',
+    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+      return { error: 'Giá sách phải là số lớn hơn 0.' }
     }
   }
 
-  return {
-    valid: true,
-    data: {
-      title: title.trim(),
-      author: author.trim(),
-      price: normalizedPrice,
-      category: normalizedCategory,
-      image: typeof data.image === 'string' ? data.image.trim() : '',
-      label: typeof data.label === 'string' ? data.label.trim() : '',
-    },
+  if (!isUpdate || category !== undefined) {
+    if (!category) {
+      return { error: 'Vui lòng chọn danh mục sách.' }
+    }
+
+    const categoryExists = await Category.findOne({
+      slug: category,
+    })
+
+    if (!categoryExists) {
+      return { error: 'Danh mục sách không tồn tại.' }
+    }
   }
+
+  if (stock !== undefined) {
+    const numericStock = Number(stock)
+
+    if (
+      !Number.isInteger(numericStock) ||
+      numericStock < 0
+    ) {
+      return {
+        error: 'Số lượng tồn kho phải là số nguyên không âm.',
+      }
+    }
+  }
+
+  const data = {}
+
+  if (title !== undefined) data.title = title.trim()
+  if (author !== undefined) data.author = author.trim()
+  if (price !== undefined) data.price = Number(price)
+  if (category !== undefined) data.category = category
+  if (image !== undefined) data.image = image.trim()
+  if (label !== undefined) data.label = label.trim()
+  if (stock !== undefined) data.stock = Number(stock)
+
+  return { data }
 }
 
 // Lấy danh sách sách
@@ -71,100 +77,142 @@ const getBooks = async (req, res) => {
     })
   } catch (error) {
     res.status(500).json({
-      success: false,
-      message: 'Không thể tải danh sách sách',
+      message: 'Không thể lấy danh sách sách.',
+      error: error.message,
     })
   }
 }
 
-// Admin thêm sách
+// Thêm sách
 const createBook = async (req, res) => {
   try {
     const validation = await validateBookData(req.body)
 
-    if (!validation.valid) {
+    if (validation.error) {
       return res.status(400).json({
-        success: false,
-        message: validation.message,
+        message: validation.error,
       })
     }
 
-    const newBook = await Book.create(validation.data)
+    const book = await Book.create({
+      ...validation.data,
+      image: validation.data.image || '',
+      label: validation.data.label || '',
+      stock: validation.data.stock ?? 0,
+    })
 
     res.status(201).json({
       success: true,
-      message: 'Thêm sách thành công',
-      book: newBook,
+      message: 'Thêm sách thành công.',
+      book,
     })
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message || 'Không thể thêm sách',
+    res.status(500).json({
+      message: 'Không thể thêm sách.',
+      error: error.message,
     })
   }
 }
 
-// Admin cập nhật sách
+// Cập nhật thông tin sách
 const updateBook = async (req, res) => {
   try {
-    const validation = await validateBookData(req.body)
+    const validation = await validateBookData(req.body, true)
 
-    if (!validation.valid) {
+    if (validation.error) {
       return res.status(400).json({
-        success: false,
-        message: validation.message,
+        message: validation.error,
       })
     }
 
-    const updatedBook = await Book.findByIdAndUpdate(
+    const book = await Book.findByIdAndUpdate(
       req.params.id,
-      validation.data,
+      { $set: validation.data },
       {
         new: true,
         runValidators: true,
       },
     )
 
-    if (!updatedBook) {
+    if (!book) {
       return res.status(404).json({
-        success: false,
-        message: 'Không tìm thấy sách cần cập nhật',
+        message: 'Không tìm thấy sách.',
       })
     }
 
     res.status(200).json({
       success: true,
-      message: 'Cập nhật sách thành công',
-      book: updatedBook,
+      message: 'Cập nhật sách thành công.',
+      book,
     })
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message || 'Không thể cập nhật sách',
+    res.status(500).json({
+      message: 'Không thể cập nhật sách.',
+      error: error.message,
     })
   }
 }
 
-// Admin xóa sách
-const deleteBook = async (req, res) => {
+// Nhập thêm hàng vào kho
+const addBookStock = async (req, res) => {
   try {
-    const deletedBook = await Book.findByIdAndDelete(req.params.id)
+    const quantity = Number(req.body.quantity)
 
-    if (!deletedBook) {
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      return res.status(400).json({
+        message: 'Số lượng nhập thêm phải là số nguyên lớn hơn 0.',
+      })
+    }
+
+    const book = await Book.findByIdAndUpdate(
+      req.params.id,
+      {
+        $inc: { stock: quantity },
+      },
+      {
+        new: true,
+        runValidators: true,
+      },
+    )
+
+    if (!book) {
       return res.status(404).json({
-        success: false,
-        message: 'Không tìm thấy sách cần xóa',
+        message: 'Không tìm thấy sách.',
       })
     }
 
     res.status(200).json({
       success: true,
-      message: 'Xóa sách thành công',
+      message: `Đã nhập thêm ${quantity} cuốn sách.`,
+      book,
     })
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message || 'Không thể xóa sách',
+    res.status(500).json({
+      message: 'Không thể nhập thêm hàng.',
+      error: error.message,
+    })
+  }
+}
+
+// Xóa sách
+const deleteBook = async (req, res) => {
+  try {
+    const book = await Book.findByIdAndDelete(req.params.id)
+
+    if (!book) {
+      return res.status(404).json({
+        message: 'Không tìm thấy sách.',
+      })
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Xóa sách thành công.',
+    })
+  } catch (error) {
+    res.status(500).json({
+      message: 'Không thể xóa sách.',
+      error: error.message,
     })
   }
 }
@@ -173,5 +221,6 @@ module.exports = {
   getBooks,
   createBook,
   updateBook,
+  addBookStock,
   deleteBook,
 }

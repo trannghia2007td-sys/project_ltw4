@@ -1,0 +1,24 @@
+/* TRANG CHI TIẾT SÁCH */
+
+.book-detail-page,
+.detail-message {
+  color: var(--text-primary);
+}
+
+.book-detail-container {
+  background: var(--card-bg);
+  color: var(--text-primary);
+}
+
+.detail-author,
+.detail-note {
+  color: var(--text-secondary);
+}
+
+:root[data-theme='dark'] .book-detail-container {
+  border: 1px solid var(--border-color);
+}
+
+:root[data-theme='dark'] .detail-quantity button {
+  border-color: var(--border-color);
+}

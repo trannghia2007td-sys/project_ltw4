@@ -1,0 +1,198 @@
+.header {
+  background: linear-gradient(110deg, var(--navy-dam), var(--navy));
+  border-bottom: 3px solid var(--vang);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 3px 15px rgba(15, 28, 63, 0.15);
+}
+
+.header-container {
+  max-width: 1200px;
+  min-height: 78px;
+  padding: 12px 24px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+}
+
+.logo {
+  color: white;
+  font-size: 25px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.logo span span,
+.footer-logo span {
+  color: var(--vang);
+}
+
+.logo-icon {
+  font-size: 28px;
+}
+
+.search-box {
+  display: flex;
+  background: white;
+  border-radius: 30px;
+  overflow: hidden;
+  max-width: 430px;
+  width: 100%;
+  height: 42px;
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+.search-box button {
+  width: 48px;
+  border: none;
+  background: var(--vang);
+  color: var(--navy-dam);
+  font-size: 25px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.login-button {
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  color: white;
+  background: transparent;
+  padding: 10px 16px;
+  border-radius: 25px;
+}
+
+.login-button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.cart-button {
+  background: var(--vang);
+  color: var(--navy-dam);
+  border: none;
+  border-radius: 25px;
+  padding: 10px 15px;
+  font-weight: 700;
+}
+
+.cart-count {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--navy-dam);
+  color: white;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  font-size: 12px;
+  margin-left: 5px;
+}
+
+/* Tài khoản đã đăng nhập */
+
+.user-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-welcome {
+  color: #f5e7c8;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.user-welcome strong {
+  color: #d9ad61;
+}
+
+/* Nút chuyển giao diện */
+
+.theme-toggle {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+  font-size: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: rotate(15deg);
+}
+
+/* Responsive Header */
+
+@media (max-width: 900px) {
+  .header-container {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .search-box {
+    order: 3;
+    max-width: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .user-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .user-welcome {
+    width: 100%;
+    text-align: right;
+  }
+}
+
+@media (max-width: 600px) {
+  .header-container {
+    padding: 12px 15px;
+  }
+
+  .logo {
+    font-size: 21px;
+  }
+
+  .header-actions {
+    gap: 7px;
+  }
+
+  .login-button,
+  .cart-button {
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+}
