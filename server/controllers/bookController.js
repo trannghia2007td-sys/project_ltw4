@@ -1,9 +1,19 @@
+
 const Book = require('../models/Book')
 const Category = require('../models/Category')
 
 // Kiểm tra dữ liệu sách
 const validateBookData = async (body, isUpdate = false) => {
-  const { title, author, price, category, image, label, stock } = body
+  const {
+    title,
+    author,
+    price,
+    category,
+    image,
+    label,
+    description,
+    stock,
+  } = body
 
   if (!isUpdate || title !== undefined) {
     if (!title || !title.trim()) {
@@ -42,10 +52,7 @@ const validateBookData = async (body, isUpdate = false) => {
   if (stock !== undefined) {
     const numericStock = Number(stock)
 
-    if (
-      !Number.isInteger(numericStock) ||
-      numericStock < 0
-    ) {
+    if (!Number.isInteger(numericStock) || numericStock < 0) {
       return {
         error: 'Số lượng tồn kho phải là số nguyên không âm.',
       }
@@ -60,6 +67,11 @@ const validateBookData = async (body, isUpdate = false) => {
   if (category !== undefined) data.category = category
   if (image !== undefined) data.image = image.trim()
   if (label !== undefined) data.label = label.trim()
+
+  if (description !== undefined) {
+    data.description = description.trim()
+  }
+
   if (stock !== undefined) data.stock = Number(stock)
 
   return { data }
@@ -98,6 +110,7 @@ const createBook = async (req, res) => {
       ...validation.data,
       image: validation.data.image || '',
       label: validation.data.label || '',
+      description: validation.data.description || '',
       stock: validation.data.stock ?? 0,
     })
 

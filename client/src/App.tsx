@@ -16,6 +16,11 @@ import NotFound from './pages/NotFound'
 import { CartProvider } from './context/CartContext'
 import { AuthProvider } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
+import {
+  NotificationProvider,
+} from './context/NotificationContext'
+
+import Notification from './components/Notification'
 import ProtectedRoute from './components/ProtectedRoute'
 
 import './styles/index.css'
@@ -24,67 +29,73 @@ function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <CartProvider>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/cart" element={<CartPage />} />
+        <NotificationProvider>
+          <CartProvider>
+            <Notification />
 
-            <Route path="/books/:id" element={<BookDetail />} />
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/cart" element={<CartPage />} />
 
-            <Route
-              path="/orders"
-              element={
-                <ProtectedRoute>
-                  <Orders />
-                </ProtectedRoute>
-              }
-            />
+              <Route path="/books/:id" element={<BookDetail />} />
 
-            {/* Quản lý sách */}
-            <Route
-              path="/admin"
-              element={
-                <ProtectedRoute adminOnly>
-                  <Admin />
-                </ProtectedRoute>
-              }
-            />
+              {/* Lịch sử đơn hàng */}
+              <Route
+                path="/orders"
+                element={
+                  <ProtectedRoute>
+                    <Orders />
+                  </ProtectedRoute>
+                }
+              />
 
-            {/* Quản lý đơn hàng */}
-            <Route
-              path="/admin/orders"
-              element={
-                <ProtectedRoute adminOnly>
-                  <AdminOrders />
-                </ProtectedRoute>
-              }
-            />
+              {/* Quản lý sách */}
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute adminOnly>
+                    <Admin />
+                  </ProtectedRoute>
+                }
+              />
 
-            {/* Quản lý danh mục */}
-            <Route
-              path="/admin/categories"
-              element={
-                <ProtectedRoute adminOnly>
-                  <AdminCategories />
-                </ProtectedRoute>
-              }
-            />
+              {/* Quản lý đơn hàng */}
+              <Route
+                path="/admin/orders"
+                element={
+                  <ProtectedRoute adminOnly>
+                    <AdminOrders />
+                  </ProtectedRoute>
+                }
+              />
 
-            {/* Quản lý người dùng */}
-            <Route
-              path="/admin/users"
-              element={
-                <ProtectedRoute adminOnly>
-                  <AdminUsers />
-                </ProtectedRoute>
-              }
-            />
+              {/* Quản lý danh mục */}
+              <Route
+                path="/admin/categories"
+                element={
+                  <ProtectedRoute adminOnly>
+                    <AdminCategories />
+                  </ProtectedRoute>
+                }
+              />
 
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </CartProvider>
+              {/* Quản lý người dùng */}
+              <Route
+                path="/admin/users"
+                element={
+                  <ProtectedRoute adminOnly>
+                    <AdminUsers />
+                  </ProtectedRoute>
+                }
+              />
+
+              {/* Trang không tồn tại */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </CartProvider>
+        </NotificationProvider>
       </AuthProvider>
     </ThemeProvider>
   )

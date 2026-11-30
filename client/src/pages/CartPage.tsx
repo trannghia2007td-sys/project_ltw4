@@ -3,12 +3,14 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
+import { useNotification } from '../context/NotificationContext'
 
 type PaymentMethod = 'cod' | 'vietqr'
 
 function CartPage() {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { showNotification } = useNotification()
 
   const {
     cartItems,
@@ -34,7 +36,7 @@ function CartPage() {
   const BANK_ID = 'MB'
   const ACCOUNT_NUMBER = '0362804392'
   const ACCOUNT_NAME = ''
-  const SHOP_NAME='Cửa hàng sách trực tuyến BookHaven'
+  const SHOP_NAME = 'Cửa hàng sách trực tuyến BookHaven'
   const TRANSFER_CONTENT = 'BOOKHAVEN THANHTOAN'
 
   const formatPrice = (price: number) =>
@@ -54,43 +56,47 @@ function CartPage() {
   // Xử lý đặt hàng
   const handleCheckout = async () => {
     if (!user) {
-      alert('Vui lòng đăng nhập để đặt hàng!')
+      showNotification('Vui lòng đăng nhập để đặt hàng!', 'warning')
       navigate('/login')
       return
     }
 
     // Chỉ khách hàng mới được đặt hàng
     if (user.role !== 'customer') {
-      alert('Tài khoản quản trị không thể đặt hàng!')
+      showNotification(
+        'Tài khoản quản trị không thể đặt hàng!',
+        'warning'
+      )
       return
     }
 
     if (cartItems.length === 0) {
-      alert('Giỏ hàng đang trống!')
+      showNotification('Giỏ hàng đang trống!', 'warning')
       return
     }
 
     if (hasInvalidItems) {
-      alert(
+      showNotification(
         'Một số sản phẩm trong giỏ hàng không đủ số lượng tồn kho. Vui lòng kiểm tra lại!',
+        'warning'
       )
       return
     }
 
     if (!customerName.trim()) {
-      alert('Vui lòng nhập tên người nhận!')
+      showNotification('Vui lòng nhập tên người nhận!', 'warning')
       return
     }
 
     const cleanPhone = phone.replace(/[\s.-]/g, '')
 
     if (!/^(0\d{9}|\+84\d{9})$/.test(cleanPhone)) {
-      alert('Số điện thoại không hợp lệ!')
+      showNotification('Số điện thoại không hợp lệ!', 'warning')
       return
     }
 
     if (!address.trim()) {
-      alert('Vui lòng nhập địa chỉ giao hàng!')
+      showNotification('Vui lòng nhập địa chỉ giao hàng!', 'warning')
       return
     }
 
@@ -100,7 +106,10 @@ function CartPage() {
       const token = localStorage.getItem('bookhaven-token')
 
       if (!token) {
-        alert('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!')
+        showNotification(
+          'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!',
+          'warning'
+        )
         navigate('/login')
         return
       }
@@ -125,7 +134,7 @@ function CartPage() {
             address: address.trim(),
             paymentMethod,
           }),
-        },
+        }
       )
 
       const data = await response.json()
@@ -138,12 +147,14 @@ function CartPage() {
       clearCart()
 
       if (paymentMethod === 'vietqr') {
-        alert(
-          'Đặt hàng thành công! Vui lòng quét mã QR đã hiển thị để chuyển khoản. BookHaven sẽ kiểm tra giao dịch trước khi xác nhận thanh toán.',
+        showNotification(
+          'Đặt hàng thành công! Vui lòng quét mã QR để chuyển khoản. BookHaven sẽ kiểm tra giao dịch trước khi xác nhận thanh toán.',
+          'success'
         )
       } else {
-        alert(
+        showNotification(
           'Đặt hàng thành công! Bạn sẽ thanh toán khi nhận hàng. Cảm ơn bạn đã mua sắm tại BookHaven.',
+          'success'
         )
       }
 
@@ -154,7 +165,7 @@ function CartPage() {
           ? error.message
           : 'Đã xảy ra lỗi khi đặt hàng!'
 
-      alert(message)
+      showNotification(message, 'error')
     } finally {
       setLoading(false)
     }
@@ -401,8 +412,7 @@ function CartPage() {
                   </p>
 
                   <p>
-                    <strong>Tên cửa hàng:</strong>{SHOP_NAME}
-                    
+                    <strong>Tên cửa hàng:</strong> {SHOP_NAME}
                   </p>
 
                   <p>

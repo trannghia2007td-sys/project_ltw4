@@ -6,11 +6,13 @@ import './BookDetail.css'
 
 type BookWithStock = Book & {
   stock?: number
+  description?: string
 }
 
 type ApiBook = Omit<Book, 'id'> & {
   _id: string
   stock?: number
+  description?: string
 }
 
 function BookDetail() {
@@ -35,7 +37,7 @@ function BookDetail() {
         const data = await response.json()
 
         const foundBook = (data.books as ApiBook[]).find(
-          item => item._id === id,
+          (item) => item._id === id,
         )
 
         if (!foundBook) {
@@ -46,6 +48,7 @@ function BookDetail() {
         setBook({
           ...foundBook,
           id: foundBook._id,
+          description: foundBook.description || '',
         })
       } catch (err) {
         setError(
@@ -62,7 +65,11 @@ function BookDetail() {
   }, [id])
 
   if (loading) {
-    return <div className="detail-message">Đang tải thông tin sách...</div>
+    return (
+      <div className="detail-message">
+        Đang tải thông tin sách...
+      </div>
+    )
   }
 
   if (error || !book) {
@@ -112,7 +119,6 @@ function BookDetail() {
             {book.price.toLocaleString('vi-VN')}đ
           </p>
 
-          {/* Hiển thị số lượng tồn kho */}
           <div className="detail-stock">
             <strong>Số lượng tồn kho:</strong>
 
@@ -126,6 +132,39 @@ function BookDetail() {
           </p>
         </div>
       </div>
+
+      {/* GIỚI THIỆU SÁCH */}
+      <section
+        className="detail-description"
+        style={{
+          marginTop: '40px',
+          padding: '28px',
+          borderRadius: '12px',
+          background: 'var(--card-bg, #fff)',
+          color: 'var(--text-color, #1f2937)',
+          lineHeight: 1.8,
+        }}
+      >
+        <h2
+          style={{
+            marginBottom: '16px',
+            fontSize: '22px',
+          }}
+        >
+          Giới thiệu sách
+        </h2>
+
+        <p
+          style={{
+            whiteSpace: 'pre-line',
+            margin: 0,
+          }}
+        >
+          {book.description?.trim()
+            ? book.description
+            : 'Thông tin giới thiệu của cuốn sách đang được cập nhật.'}
+        </p>
+      </section>
     </main>
   )
 }

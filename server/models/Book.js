@@ -1,3 +1,4 @@
+
 const mongoose = require('mongoose')
 
 const bookSchema = new mongoose.Schema(
@@ -30,6 +31,11 @@ const bookSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    description: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     stock: {
       type: Number,
       default: 0,
@@ -45,5 +51,4 @@ const bookSchema = new mongoose.Schema(
   },
 )
 
-module.exports =
-  mongoose.models.Book || mongoose.model('Book', bookSchema)
+module.exports = mongoose.models.Book || mongoose.model('Book', bookSchema)

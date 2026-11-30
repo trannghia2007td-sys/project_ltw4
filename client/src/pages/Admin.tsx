@@ -19,6 +19,7 @@ const initialForm = {
   category: 'van-hoc',
   image: '',
   label: '',
+  description: '',
   stock: '0',
 }
 
@@ -30,6 +31,7 @@ type AdminBook = {
   category: string
   image: string
   label: string
+  description?: string
   stock?: number
 }
 
@@ -118,7 +120,9 @@ function Admin() {
 
   // Thay đổi thông tin form
   function handleChange(
-    e: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    e: ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >,
   ) {
     const { name, value } = e.target
 
@@ -171,6 +175,7 @@ function Admin() {
         category: form.category,
         image: form.image,
         label: form.label,
+        description: form.description.trim(),
         stock,
       }
 
@@ -225,6 +230,7 @@ function Admin() {
       category: book.category,
       image: book.image || '',
       label: book.label || '',
+      description: book.description || '',
       stock: String(book.stock ?? 0),
     })
 
@@ -489,6 +495,21 @@ function Admin() {
               onChange={handleChange}
               placeholder="Ví dụ: Bán chạy, Sách mới..."
             />
+          </div>
+
+          <div className="admin-form-group">
+            <label htmlFor="description">Giới thiệu sách</label>
+            <textarea
+              id="description"
+              name="description"
+              value={form.description}
+              onChange={handleChange}
+              placeholder="Nhập nội dung giới thiệu, tóm tắt nội dung hoặc điểm nổi bật của cuốn sách..."
+              rows={5}
+            />
+            <small>
+              Nội dung này sẽ được hiển thị tại trang chi tiết sách để khách hàng tìm hiểu.
+            </small>
           </div>
 
           {message && (
