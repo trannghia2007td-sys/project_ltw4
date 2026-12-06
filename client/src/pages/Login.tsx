@@ -1,4 +1,4 @@
-
+import { useNotification } from '../context/NotificationContext'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -8,6 +8,7 @@ type AuthTab = 'login' | 'register'
 function Login() {
   const navigate = useNavigate()
   const { loginSuccess } = useAuth()
+  const { showNotification } = useNotification()
 
   const [activeTab, setActiveTab] = useState<AuthTab>('login')
 
@@ -72,8 +73,13 @@ function Login() {
       }
 
       // Cập nhật trạng thái đăng nhập toàn hệ thống
+      
       loginSuccess(data.user, data.token)
 
+// Hiển thị thông báo đăng nhập thành công
+      showNotification(data.message || 'Đăng nhập thành công!', 'success')
+
+// Chuyển về trang chủ
       navigate('/')
     } catch (error) {
       console.error('Login error:', error)
@@ -127,9 +133,9 @@ function Login() {
       const data = await response.json()
 
       if (!response.ok) {
-        setMessage(data.message || 'Đăng ký thất bại.')
+        showNotification(data.message || 'Đăng nhập thất bại.', 'error')
         return
-      }
+}
 
       setMessage('Đăng ký thành công! Em có thể đăng nhập ngay.')
 
