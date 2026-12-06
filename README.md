@@ -43,11 +43,59 @@ Dự án tập trung xây dựng hai khu vực chính:
 
 ---
 
-## 2. Công nghệ sử dụng
+##2. Phân chia công việc và nhiệm vụ của từng thành viên trong nhóm
+Nhóm phân chia công việc dựa trên các chức năng chính của website, đồng thời có sự phối hợp giữa các thành viên trong quá trình xây dựng và kiểm thử hệ thống.
+
+2.1. Nguyễn Thế Khang – Phụ trách giao diện khách hàng 
+(Frontend)
+Công việc Frontend:
+●	Xây dựng giao diện trang chủ.
+●	Thiết kế khu vực hiển thị danh sách sách.
+●	Xây dựng chức năng tìm kiếm và lọc sách theo danh mục.
+●	Thiết kế trang chi tiết sách.
+●	Xây dựng giao diện đăng nhập và đăng ký.
+●	Thiết kế Header, thanh điều hướng và giao diện hiển thị trên các thiết bị.
+●	Tích hợp chức năng chuyển đổi giao diện sáng / tối.
+Công việc kết nối dữ liệu:
+●	Kết nối giao diện với API lấy danh sách sách.
+●	Kết nối API lấy danh mục sách.
+●	Kết nối chức năng đăng nhập và đăng ký với Backend.
+●	Hiển thị dữ liệu nhận được từ hệ thống lên giao diện.
+2.2. Trần Văn Nghĩa – Phụ trách giỏ hàng và xử lý đơn hàng (Frontend + Backend)
+Công việc Frontend:
+●	Xây dựng giao diện giỏ hàng.
+●	Xử lý tăng, giảm số lượng và xóa sách khỏi giỏ hàng.
+●	Hiển thị tổng tiền của giỏ hàng.
+●	Xây dựng biểu mẫu nhập thông tin giao hàng.
+●	Thiết kế giao diện lựa chọn phương thức thanh toán COD và VietQR.
+●	Hiển thị mã QR thanh toán.
+●	Xây dựng trang lịch sử đơn hàng.
+●	Xử lý chức năng chỉnh sửa và hủy đơn hàng.
+Công việc Backend:
+●	Xây dựng model Order và các API đơn hàng (/api/orders).
+●	Kiểm tra thông tin nhận hàng, sản phẩm và số lượng khi tạo đơn.
+●	Kiểm tra và trừ tồn kho khi đặt hàng, hoàn lại tồn kho khi hủy đơn.
+●	Xử lý chỉnh sửa đơn (một lần) và hủy đơn của khách hàng.
+●	Xây dựng API cho Admin xem tất cả đơn hàng và cập nhật trạng thái đơn.
+2.3. Bùi Việt Hào – Phụ trách xác thực, quản lý sách và quản trị hệ thống (Backend)
+Công việc Backend:
+●	Khởi tạo máy chủ Express, kết nối MongoDB và cấu hình CORS, biến môi trường.
+●	Xây dựng API đăng ký, đăng nhập; mã hóa mật khẩu bằng bcrypt và cấp token JWT.
+●	Xây dựng middleware kiểm tra đăng nhập và phân quyền Admin.
+●	Xây dựng model và API quản lý sách, danh mục (thêm, sửa, xóa, cập nhật tồn kho).
+●	Xây dựng API quản lý người dùng (xem danh sách, đổi quyền, xóa).
+●	Viết dữ liệu mẫu (seed) cho sách và danh mục.
+Công việc Frontend (khu vực quản trị):
+●	Xây dựng các trang quản lý sách, danh mục, đơn hàng và người dùng cho Admin.
+●	Xây dựng ProtectedRoute để chặn trang cần đăng nhập hoặc cần quyền Admin.
+●	Quản lý trạng thái đăng nhập bằng AuthContext.
+
+
+## 3. Công nghệ sử dụng
 
 Dự án sử dụng các công nghệ sau:
 
-### 2.1. Frontend
+### 3.1. Frontend
 
 | Công nghệ | Vai trò |
 |---|---|
@@ -58,7 +106,7 @@ Dự án sử dụng các công nghệ sau:
 
 Frontend chịu trách nhiệm hiển thị giao diện, tiếp nhận thao tác của người dùng và gửi yêu cầu đến Backend để lấy hoặc cập nhật dữ liệu.
 
-### 2.2. Backend
+### 3.2. Backend
 
 | Công nghệ | Vai trò |
 |---|---|
@@ -69,7 +117,7 @@ Frontend chịu trách nhiệm hiển thị giao diện, tiếp nhận thao tác
 
 Backend chịu trách nhiệm xử lý nghiệp vụ, kiểm tra dữ liệu, xác thực người dùng, phân quyền và giao tiếp với cơ sở dữ liệu.
 
-### 2.3. Database
+### 3.3. Database
 
 | Công nghệ | Vai trò |
 |---|---|
@@ -83,7 +131,7 @@ Dự kiến hệ thống sử dụng các nhóm dữ liệu chính:
 - Categories: Lưu danh mục sách.
 - Orders: Lưu thông tin đơn hàng.
 
-### 2.4. Công cụ hỗ trợ phát triển
+### 3.4. Công cụ hỗ trợ phát triển
 
 - Visual Studio Code: Viết và chỉnh sửa mã nguồn.
 - Git: Quản lý phiên bản mã nguồn.
@@ -93,11 +141,11 @@ Dự kiến hệ thống sử dụng các nhóm dữ liệu chính:
 
 ---
 
-## 3. Chức năng chính của hệ thống
+## 4. Chức năng chính của hệ thống
 
 Hệ thống có hai nhóm người dùng chính: Khách hàng (User) và Quản trị viên (Admin).
 
-### 3.1. Chức năng dành cho khách hàng
+### 4.1. Chức năng dành cho khách hàng
 
 **a. Đăng ký tài khoản**
 
@@ -165,7 +213,7 @@ Hiển thị thông tin chi tiết của sản phẩm, bao gồm:
 - Xem chi tiết từng đơn hàng.
 - Theo dõi trạng thái đơn hàng.
 
-### 3.2. Chức năng dành cho quản trị viên
+### 4.2. Chức năng dành cho quản trị viên
 
 **a. Quản lý sách**
 
@@ -196,7 +244,7 @@ Hiển thị thông tin chi tiết của sản phẩm, bao gồm:
 - Quản lý trạng thái tài khoản.
 - Phân biệt tài khoản khách hàng và quản trị viên.
 
-### 3.3. Phân quyền người dùng
+### 4.3. Phân quyền người dùng
 
 Hệ thống phân chia quyền truy cập thành hai vai trò:
 
@@ -209,7 +257,7 @@ Lưu ý: Người dùng đăng ký tài khoản thông thường không được
 
 ---
 
-## 4. Cấu trúc thư mục dự án
+## 5. Cấu trúc thư mục dự án
 
 Dự án được chia thành ba khu vực chính: `client`, `server` và `docs`.
 
@@ -256,7 +304,7 @@ FULLSTACK-PROJECT/
 └── .env.example
 ```
 
-### 4.1. Giải thích các thư mục Frontend
+### 5.1. Giải thích các thư mục Frontend
 
 - `assets`: Chứa hình ảnh, biểu tượng và các tài nguyên giao diện.
 - `components`: Chứa những thành phần có thể tái sử dụng như Header, Footer, BookCard.
@@ -269,7 +317,7 @@ FULLSTACK-PROJECT/
 - `routes`: Quản lý đường dẫn và bảo vệ các trang cần đăng nhập.
 - `utils`: Chứa các hàm tiện ích như định dạng tiền tệ và kiểm tra dữ liệu.
 
-### 4.2. Giải thích các thư mục Backend
+### 5.2. Giải thích các thư mục Backend
 
 - `config`: Chứa cấu hình kết nối MongoDB và các thiết lập hệ thống.
 - `controllers`: Tiếp nhận yêu cầu và trả về kết quả cho người dùng.
@@ -281,7 +329,7 @@ FULLSTACK-PROJECT/
 - `app.js`: Khởi tạo Express và đăng ký middleware, routes.
 - `server.js`: Khởi động máy chủ và kết nối cơ sở dữ liệu.
 
-### 4.3. Thư mục Docs
+### 5.3. Thư mục Docs
 
 - `images`: Lưu hình ảnh minh họa và sơ đồ thiết kế.
 - `database`: Lưu tài liệu thiết kế cơ sở dữ liệu.
@@ -289,9 +337,9 @@ FULLSTACK-PROJECT/
 
 ---
 
-## 5. Hướng dẫn cài đặt và chạy dự án
+## 6. Hướng dẫn cài đặt và chạy dự án
 
-### 5.1. Yêu cầu trước khi cài đặt
+### 6.1. Yêu cầu trước khi cài đặt
 
 Trước khi chạy dự án, cần chuẩn bị:
 
@@ -338,7 +386,7 @@ git --version
 
 Git giúp quản lý lịch sử thay đổi mã nguồn và hỗ trợ các thành viên làm việc chung trên GitHub.
 
-### 5.2. Tải mã nguồn dự án
+### 6.2. Tải mã nguồn dự án
 
 Nếu đã có mã nguồn trên máy tính, mở trực tiếp thư mục `FULLSTACK-PROJECT`.
 
@@ -356,7 +404,7 @@ cd FULLSTACK-PROJECT
 
 Lưu ý: Thay `<LINK_REPOSITORY>` bằng đường dẫn GitHub thực tế của nhóm.
 
-### 5.3. Cài đặt và chạy Backend
+### 6.3. Cài đặt và chạy Backend
 
 **Bước 1: Mở Terminal tại thư mục gốc dự án.**
 
@@ -434,7 +482,7 @@ Nếu nhận được phản hồi:
 
 thì Backend đã hoạt động.
 
-### 5.4. Cài đặt và chạy Frontend
+### 6.4. Cài đặt và chạy Frontend
 
 **Bước 1: Mở một Terminal mới.**
 
@@ -472,7 +520,7 @@ http://localhost:5173
 
 Nếu giao diện website hiển thị, Frontend đã chạy thành công.
 
-### 5.5. Tổng kết cách chạy dự án
+### 6.5. Tổng kết cách chạy dự án
 
 Khi phát triển, cần mở đồng thời hai Terminal:
 
@@ -496,7 +544,7 @@ Chỉ cần cài đặt thư viện một lần, những lần chạy tiếp the
 
 ---
 
-## 6. Địa chỉ chạy dự án
+## 7. Địa chỉ chạy dự án
 
 Sau khi khởi động thành công, hệ thống sử dụng các địa chỉ mặc định sau:
 
@@ -516,7 +564,7 @@ Lưu ý: Các địa chỉ trên là địa chỉ chạy trong môi trường ph
 
 ---
 
-## 7. Quy trình hoạt động của hệ thống
+## 8. Quy trình hoạt động của hệ thống
 
 Hệ thống hoạt động theo mô hình Frontend – Backend – Database.
 
@@ -541,7 +589,7 @@ Ví dụ: Khi khách hàng xem danh sách sách:
 
 ---
 
-## 8. Bảo mật và phân quyền
+## 9. Bảo mật và phân quyền
 
 Dự án định hướng áp dụng một số biện pháp bảo mật cơ bản:
 
@@ -557,7 +605,7 @@ Các biện pháp trên cần được triển khai và kiểm thử trong quá 
 
 ---
 
-## 9. Kiểm thử dự án
+## 10. Kiểm thử dự án
 
 Trong quá trình phát triển, nhóm tiến hành kiểm thử các chức năng để bảo đảm hệ thống hoạt động đúng yêu cầu.
 
@@ -578,7 +626,7 @@ Các nội dung kiểm thử dự kiến:
 
 ---
 
-## 10. Hướng phát triển trong tương lai
+## 11. Hướng phát triển trong tương lai
 
 Một số chức năng có thể được bổ sung để hoàn thiện hệ thống:
 
@@ -592,7 +640,7 @@ Một số chức năng có thể được bổ sung để hoàn thiện hệ th
 
 ---
 
-## 11. Kết luận
+## 12. Kết luận
 
 Dự án Online Bookstore hướng đến xây dựng một website bán sách trực tuyến với các chức năng cơ bản phục vụ khách hàng và quản trị viên.
 
