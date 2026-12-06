@@ -43,53 +43,93 @@ Dự án tập trung xây dựng hai khu vực chính:
 
 ---
 
-##2. Phân chia công việc và nhiệm vụ của từng thành viên trong nhóm
+## 2. Phân chia công việc và nhiệm vụ của từng thành viên trong nhóm**
+
 Nhóm phân chia công việc dựa trên các chức năng chính của website, đồng thời có sự phối hợp giữa các thành viên trong quá trình xây dựng và kiểm thử hệ thống.
 
-2.1. Nguyễn Thế Khang – Phụ trách giao diện khách hàng 
-(Frontend)
-Công việc Frontend:
-●	Xây dựng giao diện trang chủ.
-●	Thiết kế khu vực hiển thị danh sách sách.
-●	Xây dựng chức năng tìm kiếm và lọc sách theo danh mục.
-●	Thiết kế trang chi tiết sách.
-●	Xây dựng giao diện đăng nhập và đăng ký.
-●	Thiết kế Header, thanh điều hướng và giao diện hiển thị trên các thiết bị.
-●	Tích hợp chức năng chuyển đổi giao diện sáng / tối.
-Công việc kết nối dữ liệu:
-●	Kết nối giao diện với API lấy danh sách sách.
-●	Kết nối API lấy danh mục sách.
-●	Kết nối chức năng đăng nhập và đăng ký với Backend.
-●	Hiển thị dữ liệu nhận được từ hệ thống lên giao diện.
-2.2. Trần Văn Nghĩa – Phụ trách giỏ hàng và xử lý đơn hàng (Frontend + Backend)
-Công việc Frontend:
-●	Xây dựng giao diện giỏ hàng.
-●	Xử lý tăng, giảm số lượng và xóa sách khỏi giỏ hàng.
-●	Hiển thị tổng tiền của giỏ hàng.
-●	Xây dựng biểu mẫu nhập thông tin giao hàng.
-●	Thiết kế giao diện lựa chọn phương thức thanh toán COD và VietQR.
-●	Hiển thị mã QR thanh toán.
-●	Xây dựng trang lịch sử đơn hàng.
-●	Xử lý chức năng chỉnh sửa và hủy đơn hàng.
-Công việc Backend:
-●	Xây dựng model Order và các API đơn hàng (/api/orders).
-●	Kiểm tra thông tin nhận hàng, sản phẩm và số lượng khi tạo đơn.
-●	Kiểm tra và trừ tồn kho khi đặt hàng, hoàn lại tồn kho khi hủy đơn.
-●	Xử lý chỉnh sửa đơn (một lần) và hủy đơn của khách hàng.
-●	Xây dựng API cho Admin xem tất cả đơn hàng và cập nhật trạng thái đơn.
-2.3. Bùi Việt Hào – Phụ trách xác thực, quản lý sách và quản trị hệ thống (Backend)
-Công việc Backend:
-●	Khởi tạo máy chủ Express, kết nối MongoDB và cấu hình CORS, biến môi trường.
-●	Xây dựng API đăng ký, đăng nhập; mã hóa mật khẩu bằng bcrypt và cấp token JWT.
-●	Xây dựng middleware kiểm tra đăng nhập và phân quyền Admin.
-●	Xây dựng model và API quản lý sách, danh mục (thêm, sửa, xóa, cập nhật tồn kho).
-●	Xây dựng API quản lý người dùng (xem danh sách, đổi quyền, xóa).
-●	Viết dữ liệu mẫu (seed) cho sách và danh mục.
-Công việc Frontend (khu vực quản trị):
-●	Xây dựng các trang quản lý sách, danh mục, đơn hàng và người dùng cho Admin.
-●	Xây dựng ProtectedRoute để chặn trang cần đăng nhập hoặc cần quyền Admin.
-●	Quản lý trạng thái đăng nhập bằng AuthContext.
+### **2.1. Nguyễn Thế Khang – Phụ trách giao diện khách hàng (Frontend)**
 
+**Công việc Frontend:**
+
+● Xây dựng giao diện trang chủ.
+
+● Thiết kế khu vực hiển thị danh sách sách.
+
+● Xây dựng chức năng tìm kiếm và lọc sách theo danh mục.
+
+● Thiết kế trang chi tiết sách.
+
+● Xây dựng giao diện đăng nhập và đăng ký.
+
+● Thiết kế Header, thanh điều hướng và giao diện hiển thị trên các thiết bị.
+
+● Tích hợp chức năng chuyển đổi giao diện sáng / tối.
+
+**Công việc kết nối dữ liệu:**
+
+● Kết nối giao diện với API lấy danh sách sách.
+
+● Kết nối API lấy danh mục sách.
+
+● Kết nối chức năng đăng nhập và đăng ký với Backend.
+
+● Hiển thị dữ liệu nhận được từ hệ thống lên giao diện.
+
+### **2.2. Trần Văn Nghĩa – Phụ trách giỏ hàng và xử lý đơn hàng (Frontend + Backend)**
+
+**Công việc Frontend:**
+
+● Xây dựng giao diện giỏ hàng.
+
+● Xử lý tăng, giảm số lượng và xóa sách khỏi giỏ hàng.
+
+● Hiển thị tổng tiền của giỏ hàng.
+
+● Xây dựng biểu mẫu nhập thông tin giao hàng.
+
+● Thiết kế giao diện lựa chọn phương thức thanh toán COD và VietQR.
+
+● Hiển thị mã QR thanh toán.
+
+● Xây dựng trang lịch sử đơn hàng.
+
+● Xử lý chức năng chỉnh sửa và hủy đơn hàng.
+
+**Công việc Backend:**
+
+● Xây dựng model Order và các API đơn hàng (/api/orders).
+
+● Kiểm tra thông tin nhận hàng, sản phẩm và số lượng khi tạo đơn.
+
+● Kiểm tra và trừ tồn kho khi đặt hàng, hoàn lại tồn kho khi hủy đơn.
+
+● Xử lý chỉnh sửa đơn (một lần) và hủy đơn của khách hàng.
+
+● Xây dựng API cho Admin xem tất cả đơn hàng và cập nhật trạng thái đơn.
+
+### **2.3. Bùi Việt Hào – Phụ trách xác thực, quản lý sách và quản trị hệ thống (Backend)**
+
+**Công việc Backend:**
+
+● Khởi tạo máy chủ Express, kết nối MongoDB và cấu hình CORS, biến môi trường.
+
+● Xây dựng API đăng ký, đăng nhập; mã hóa mật khẩu bằng bcrypt và cấp token JWT.
+
+● Xây dựng middleware kiểm tra đăng nhập và phân quyền Admin.
+
+● Xây dựng model và API quản lý sách, danh mục (thêm, sửa, xóa, cập nhật tồn kho).
+
+● Xây dựng API quản lý người dùng (xem danh sách, đổi quyền, xóa).
+
+● Viết dữ liệu mẫu (seed) cho sách và danh mục.
+
+**Công việc Frontend (khu vực quản trị):**
+
+● Xây dựng các trang quản lý sách, danh mục, đơn hàng và người dùng cho Admin.
+
+● Xây dựng ProtectedRoute để chặn trang cần đăng nhập hoặc cần quyền Admin.
+
+● Quản lý trạng thái đăng nhập bằng AuthContext.
 
 ## 3. Công nghệ sử dụng
 
