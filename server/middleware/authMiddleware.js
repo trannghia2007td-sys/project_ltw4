@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken')
 const User = require('../models/User')
 
-// Kiểm tra người dùng đã đăng nhập
+
 const protect = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization
@@ -33,7 +33,7 @@ const protect = async (req, res, next) => {
   }
 }
 
-// Chỉ cho phép Admin
+
 const adminOnly = (req, res, next) => {
   if (req.user && req.user.role === 'admin') {
     return next()

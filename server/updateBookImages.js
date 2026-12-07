@@ -5,7 +5,7 @@ const mongoose = require('mongoose')
 const connectDB = require('./config/db')
 const Book = require('./models/Book')
 
-// Danh sách ảnh bìa cần cập nhật
+
 const bookImages = [
   {
     title: 'Atomic Habits - Thay Đổi Tí Hon, Hiệu Quả Bất Ngờ',

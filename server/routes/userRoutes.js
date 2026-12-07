@@ -13,7 +13,7 @@ const {
   adminOnly,
 } = require('../middleware/authMiddleware')
 
-// Tất cả API trong file này đều yêu cầu quyền Admin
+
 router.use(protect, adminOnly)
 
 router.get('/', getUsers)
